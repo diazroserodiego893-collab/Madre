@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>13.3.4</title>
+
+<style>
+body{margin:0;overflow:hidden;background:black;}
+canvas{display:block;}
+</style>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+/* 🎮 CONTROL (EL QUE FUNCIONABA) */
+let angleX = 0, angleY = 0, zoom = 700;
+let dragging=false;
+
+window.addEventListener("mousedown",()=>dragging=true);
+window.addEventListener("mouseup",()=>dragging=false);
+
+window.addEventListener("mousemove",e=>{
+    if(dragging){
+        angleY += e.movementX*0.004;
+        angleX += e.movementY*0.004;
+    }
+});
+
+window.addEventListener("wheel",e=>{
+    zoom += e.deltaY*0.3;
+    zoom = Math.max(300, Math.min(1400, zoom));
+});
+
+/* ⭐ ESTRELLAS */
+let stars=[];
+for(let i=0;i<1200;i++){
+    stars.push({
+        x:(Math.random()-0.5)*4000,
+        y:(Math.random()-0.5)*4000,
+        z:(Math.random()-0.5)*4000,
+        size:Math.random()*2,
+        blink:Math.random()*100
+    });
+}
+
+/* 🌠 FUGACES */
+let shootingStars=[];
+setInterval(()=>{
+    if(shootingStars.length<3 && Math.random()<0.5){
+        shootingStars.push({
+            x:Math.random()*canvas.width,
+            y:Math.random()*canvas.height/2,
+            vx:-12-Math.random()*6,
+            vy:6+Math.random()*3,
+            life:0,max:50
+        });
+    }
+},800);
+
+/* 💬 FRASES (USA TUS 80 AQUÍ) */
+let frases = [
+"ᴍᴇ ɢᴜsᴛᴀʀɪ́ᴀ ᴄᴏɴᴏᴄᴇʀᴛᴇ ✨",
+"sᴏʟᴏ ᴘɪᴇɴsᴏ ᴇɴ ᴛɪ 💭",
+"ᴍɪ ᴍᴏᴛɪᴠᴏ ᴇʀᴇs ᴛᴜ́ 💙",
+"ᴍɪ sᴜᴇʀᴛᴇ ғᴜᴇ ᴄᴏɴᴏᴄᴇʀᴛᴇ ✨",
+"ɴᴏ ᴘᴇʀᴅᴀᴍᴏs ʟᴀ ᴏᴘᴏʀᴛᴜɴɪᴅᴀᴅ 💫",
+"ɴᴏ ᴛᴇ sᴀᴄᴏ ᴅᴇ ᴍɪ ᴍᴇɴᴛᴇ 🌙",
+"ᴅᴇᴊᴇᴍᴏs ᴇʟ ᴍɪᴇᴅᴏ ✨",
+"¿ᴄʜᴀʀʟᴀ ʏ ᴜɴ ʜᴇʟᴀᴅᴏ? 🍦",
+"ᴇsᴀ sᴏɴʀɪsᴀ ᴛᴜʏᴀ 😊",
+"ᴍɪ ᴅᴇʙɪʟɪᴅᴀᴅ 💙",
+"ɪʟᴜᴍɪɴᴀs ᴍɪ ᴠɪᴅᴀ ✨",
+"ʟᴀ ᴇsᴛʀᴇʟʟᴀ ǫᴜᴇ ᴍᴀ́s ʙʀɪʟʟᴀ ᴇʀᴇs ᴛᴜ́ 🌟",
+"ᴇɴᴛʀᴇ ᴛᴀɴᴛᴀs ᴇsᴛʀᴇʟʟᴀs, ᴛᴜ́ 💫",
+"ǫᴜɪᴇʀᴏ sᴇʀ ᴘᴀʀᴛᴇ ᴅᴇ ᴛᴜ ᴜɴɪᴠᴇʀsᴏ 🌌",
+"ɴᴏ sᴇ́ ǫᴜᴇ́ ᴛɪᴇɴᴇs, ᴘᴇʀᴏ ᴍᴇ ɢᴜsᴛᴀ 💙",
+"ᴛᴏᴅᴏ ᴍᴇ ʟʟᴇᴠᴀ ᴀ ᴛɪ 💫",
+"ᴛᴜ ʟᴜᴢ ᴍᴇ ᴄᴀʟᴍᴀ 🌙",
+"¿ʏ sɪ ᴅᴇsᴄᴜʙʀɪᴍᴏs ᴜɴ ᴍᴜɴᴅᴏ? 🌍",
+"ᴘᴇʀғᴇᴄᴛᴀ ᴄᴏᴍᴏ ᴜɴ ᴇᴄʟɪᴘsᴇ 🌘",
+"ᴘɪᴇɴsᴏ ᴇɴ ᴛɪ ᴀᴜɴ ᴅᴇ ɴᴏᴄʜᴇ 🌙",
+"ᴛɪᴇɴᴇs ᴇsᴇ ᴀʟɢᴏ ǫᴜᴇ ᴍᴇ ᴇɴᴄᴀɴᴛᴀ 💙",
+"ǫᴜᴇ́ ʙᴏɴɪᴛᴏ ᴄʀᴜᴢᴀʀɴᴏs ✨",
+"ᴜɴᴀ ᴘᴇǫᴜᴇɴ̃ᴀ ᴄᴏɪɴᴄɪᴅᴇɴᴄɪᴀ 💫",
+"ᴍᴇ ʜᴀᴄᴇs sᴇʀ ᴍᴇᴊᴏʀ 🌙",
+"ᴛɪᴇɴᴇs ᴀʟɢᴏ ǫᴜᴇ ɴᴏ ᴇxᴘʟɪᴄᴏ 💙",
+"ᴄᴏɴᴛɪɢᴏ ᴛᴏᴅᴏ ᴇs ᴍᴇᴊᴏʀ 💙",
+"ᴄᴜʀɪᴏsɪᴅᴀᴅ ᴅᴇ ᴛɪ 👀",
+"ᴇɴᴄᴏɴᴛʀᴀʀᴛᴇ ғᴜᴇ ʟᴏ ᴍᴇᴊᴏʀ 💙",
+"ᴍᴇ ᴇɴᴄᴀɴᴛᴀs 💙",
+"ǫᴜᴇ sᴜᴇʀᴛᴇ ᴄᴏɪɴᴄɪᴅɪʀ ᴄᴏɴᴛɪɢᴏ 💫",
+"¿ʏ sɪ ʜᴀʙʟᴀᴍᴏs? 💬",
+"¿ᴜɴ ʀᴀᴛᴏ ᴍᴀ́s? ⏳",
+"¿ᴛᴇ ᴅᴇᴊᴀs ᴄᴏɴᴏᴄᴇʀ? ✨",
+"¿ǫᴜᴇ́ ᴛᴀʟ ᴜɴ ʜᴏʟᴀ? 👋",
+"¿ᴄᴏɪɴᴄɪᴅɪᴍᴏs ʟᴜᴇɢᴏ? 💫",
+"¿ᴛɪᴇɴᴇs 5 ᴍɪɴᴜᴛᴏs? ⏱️",
+"¿ᴛᴇ ᴄᴜᴇɴᴛᴏ ᴀʟɢᴏ? 🤍",
+"¿ᴍᴇ ᴅᴀs ᴄʜᴀɴᴄᴇ? 💙",
+"¿ʏ sɪ sɪ́? ✨",
+"sɪʟᴇɴᴄɪᴏ ʙᴏɴɪᴛᴏ ᴄᴏɴᴛɪɢᴏ 🌙",
+"ᴅᴇᴛɪᴇɴᴇs ᴇʟ ᴛɪᴇᴍᴘᴏ ⏳",
+"ᴍᴇ ǫᴜᴇᴅᴏ ᴄᴏɴ ᴇsᴇ ǫᴜɪᴢᴀ́ ᴄᴏɴᴛɪɢᴏ 💫",
+"ᴍᴇ ɢᴜsᴛᴀ ᴄᴜᴀɴᴅᴏ sᴏᴍᴏs sᴏʟᴏ ɴᴏsᴏᴛʀᴏs 🤍",
+"ᴍᴇ ɢᴜsᴛᴀ ʟᴀ ɪᴅᴇᴀ ᴅᴇ ɴᴏsᴏᴛʀᴏs 💙",
+"ᴛɪᴇᴍᴘᴏ ᴅᴇᴛᴇɴɪᴅᴏ ⏳",
+"ʟᴀ ᴍɪʀᴀᴅᴀ ǫᴜᴇ ᴍᴇ ᴇɴᴠᴜᴇʟᴠᴇ 👀",
+"sᴏʟᴏ ǫᴜɪᴇʀᴏ ᴜɴᴀ sᴏɴʀɪsᴀ 😊",
+"ᴜɴᴀ ʜɪsᴛᴏʀɪᴀ ᴘᴏʀ ᴇsᴄʀɪʙɪʀ 📖",
+"ᴄᴏɴᴛɪɢᴏ ᴛᴏᴅᴏ ᴘᴜᴇᴅᴇ ᴘᴀsᴀʀ ✨",
+"ᴇsᴛᴏ ᴇʀᴀ ᴘᴀʀᴀ ᴛɪ 🎁",
+"ᴜɴ ᴅᴇᴛᴀʟʟᴇ ᴘᴜᴇᴅᴇ ᴍᴇᴊᴏʀᴀʀ ᴛᴜ ᴅɪ́ᴀ ✨",
+"ᴏᴊᴀʟᴀ́ ᴛᴇ ɢᴜsᴛᴀʀᴀ 💙",
+"ᴘᴇɴsᴀɴᴅᴏ ᴇɴ ᴛɪ 🌙",
+"sᴏʟᴏ ǫᴜᴇʀɪ́ᴀ ᴀʟᴇɢʀᴀʀᴛᴇ 😊",
+"sᴏɴʀɪsᴀ ʙᴜsᴄᴀᴅᴀ 😊",
+"ʜᴇᴄʜᴏ ᴄᴏɴ ɢᴀɴᴀs ✨",
+"sᴏʟᴏ ᴘᴀʀᴀ ᴛɪ 💙",
+"ᴇsᴘᴇʀᴏ ʟᴀ ᴏᴘᴏʀᴛᴜɴɪᴅᴀᴅ 💫",
+"ᴄʜᴀʀʟᴀ sɪɴ ʀᴇʟᴏᴊ ☕",
+"ʜᴇʟᴀᴅᴏ ʏ ɴᴀᴅᴀ ᴍᴀ́s 🍦",
+"ᴄᴀᴍɪɴᴀʀ sɪɴ ʀᴜᴍʙᴏ 🚶‍♂️",
+"ᴄᴏɴᴛɪɢᴏ ᴍᴇ sᴀʟᴇɴ ʟᴀs ᴘᴀʟᴀʙʀᴀs 💬",
+"ᴜɴᴀ ᴛᴀʀᴅᴇ ᴄᴏɴᴛɪɢᴏ sᴜᴇɴᴀ ᴘᴇʀғᴇᴄᴛᴀ 🌇",
+"ɢᴀɴᴀs ᴅᴇ ᴛᴏᴅᴏ ᴘᴇʀᴏ sᴏʟᴏ ᴄᴏɴᴛɪɢᴏ 💙",
+"sᴏʟᴏ ᴄᴏᴍᴘᴀʀᴛɪʀ ᴛɪᴇᴍᴘᴏ 🤍",
+"ᴄᴏɴᴛɪɢᴏ ɴᴏ ʜᴀᴄᴇ ғᴀʟᴛᴀ ᴘʟᴀɴ 💙",
+"ᴍᴇ ɢᴜsᴛᴀ sᴏʟᴏ ᴇsᴛᴀʀ ᴄᴏɴᴛɪɢᴏ 🌙",
+"ᴄᴏɴᴛɪɢᴏ ᴛᴏᴅᴏ sᴇ sɪᴇɴᴛᴇ ᴛʀᴀɴǫᴜɪʟᴏ 🌌",
+"ǫᴜᴇ́ᴅᴀᴛᴇ ᴜɴ ʀᴀᴛᴏ ⏳",
+"ᴀǫᴜɪ́ ᴇsᴛᴏʏ 🤍",
+"ᴄᴜᴀɴᴅᴏ ǫᴜɪᴇʀᴀs ✨",
+"sɪɴ ᴀᴘᴜʀᴏs 🌙",
+"ʏᴏ ᴛᴇ ʜᴀɢᴏ sᴏɴʀᴇɪʀ 😊",
+"sɪ ɴᴏs ʟᴇᴇᴍᴏs 💬",
+"ǫᴜᴇ ᴄᴏɴᴛɪɴᴜᴇ ᴇsᴛᴇ ᴄᴜᴇɴᴛᴏ 🌌"
+];
+
+let frasesData=[];
+
+/* 🌌 GALAXIA */
+let particles=[];
+let total=8000, arms=4;
+
+for(let i=0;i<total;i++){
+    let radius=Math.random()*420;
+    let branch=(i%arms)*(Math.PI*2/arms);
+    let spin=radius*0.025;
+    let angle=branch+spin;
+
+    let width=40;
+    let offset=(Math.random()-0.5)*width;
+    let angleNoise=(Math.random()-0.5)*0.15;
+
+    let tx=Math.cos(angle+angleNoise)*(radius+offset);
+    let tz=Math.sin(angle+angleNoise)*(radius+offset);
+
+    let thickness=30*(1-radius/420);
+    let ty=(Math.random()-0.5)*thickness;
+
+    particles.push({
+        x:(Math.random()-0.5)*2500,
+        y:(Math.random()-0.5)*2500,
+        z:(Math.random()-0.5)*2500,
+        tx,ty,tz,
+        size:Math.random()*1.4
+    });
+}
+
+/* ⏳ TIEMPO */
+let start=Date.now();
+let duration=6000;
+let globalRotation=0;
+let nextPhraseIndex=0;
+let phraseTimer=0;
+
+/* 🎬 LOOP */
+function draw(){
+
+    ctx.fillStyle="black";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    let t=(Date.now()-start)/duration;
+    if(t>1) t=1;
+
+    globalRotation+=0.002;
+
+    /* ⭐ fondo */
+    stars.forEach(s=>{
+        s.blink+=0.08;
+        let b=0.5+Math.sin(s.blink)*0.5;
+        drawPoint(s.x,s.y,s.z,`rgba(255,255,255,${b})`,s.size);
+    });
+
+    /* 🌌 galaxia */
+    particles.forEach(p=>{
+        let x=p.x+(p.tx-p.x)*t;
+        let y=p.y+(p.ty-p.y)*t;
+        let z=p.z+(p.tz-p.z)*t;
+
+        if(t===1){
+            let ang=Math.atan2(z,x)+globalRotation;
+            let dist=Math.sqrt(x*x+z*z);
+            x=Math.cos(ang)*dist;
+            z=Math.sin(ang)*dist;
+        }
+
+        drawPoint(x,y,z,"rgb(120,170,255)",p.size);
+    });
+
+    /* 💬 FRASES */
+    if(t===1){
+        phraseTimer++;
+        if(phraseTimer>15 && nextPhraseIndex<frases.length){
+
+            let i=nextPhraseIndex;
+            let radius=120+i*4;
+            let branch=(i%4)*(Math.PI*2/4);
+            let spin=radius*0.025;
+            let angle=branch+spin;
+
+            frasesData.push({
+                texto:frases[i],
+                radius,
+                angle,
+                opacity:0
+            });
+
+            nextPhraseIndex++;
+            phraseTimer=0;
+        }
+    }
+
+    frasesData.forEach(f=>{
+        f.opacity+=0.03;
+        if(f.opacity>1) f.opacity=1;
+
+        let ang=f.angle+globalRotation;
+        let x=Math.cos(ang)*f.radius;
+        let z=Math.sin(ang)*f.radius;
+
+        let cosY=Math.cos(angleY);
+        let sinY=Math.sin(angleY);
+        let dx=cosY*x - sinY*z;
+        let dz=sinY*x + cosY*z;
+
+        let cosX=Math.cos(angleX);
+        let sinX=Math.sin(angleX);
+        let dy=cosX*0 - sinX*dz;
+        dz=sinX*0 + cosX*dz;
+
+        if(dz<-zoom+50) return;
+
+        let scale=zoom/(zoom+dz);
+
+        let px=dx*scale + canvas.width/2;
+        let py=dy*scale + canvas.height/2;
+
+        ctx.fillStyle=`rgba(255,255,255,${f.opacity})`;
+        ctx.font=`${14*scale}px sans-serif`;
+        ctx.fillText(f.texto,px,py);
+
+        f.angle+=0.002;
+    });
+
+    /* 🌠 fugaces */
+    shootingStars.forEach((s,i)=>{
+        ctx.beginPath();
+        ctx.moveTo(s.x,s.y);
+        ctx.lineTo(s.x+50,s.y-25);
+        ctx.strokeStyle="white";
+        ctx.lineWidth=2;
+        ctx.stroke();
+
+        s.x+=s.vx;
+        s.y+=s.vy;
+        s.life++;
+        if(s.life>s.max) shootingStars.splice(i,1);
+    });
+
+    /* 🖋️ MARCA DE AGUA */
+    ctx.fillStyle = "rgba(180,220,255,0.7)";
+    ctx.font = "14px sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText("De: Diego.D", canvas.width - 20, canvas.height - 30);
+    ctx.fillText("Para: Maria.C", canvas.width - 20, canvas.height - 10);
+
+    requestAnimationFrame(draw);
+}
+
+/* 🧠 PROYECCIÓN */
+function drawPoint(x,y,z,color,size){
+    let cosY=Math.cos(angleY), sinY=Math.sin(angleY);
+    let dx=cosY*x - sinY*z;
+    let dz=sinY*x + cosY*z;
+
+    let cosX=Math.cos(angleX), sinX=Math.sin(angleX);
+    let dy=cosX*y - sinX*dz;
+    dz=sinX*y + cosX*dz;
+
+    if(dz<-zoom+50) return;
+
+    let scale=zoom/(zoom+dz);
+
+    let px=dx*scale + canvas.width/2;
+    let py=dy*scale + canvas.height/2;
+
+    ctx.fillStyle=color;
+    ctx.beginPath();
+    ctx.arc(px,py,size*scale,0,Math.PI*2);
+    ctx.fill();
+}
+
+draw();
+</script>
+
+</body>
+</html>
