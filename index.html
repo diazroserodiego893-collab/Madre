@@ -25,19 +25,70 @@ resize();
 window.addEventListener("resize", resize);
 
 /* 🎮 CONTROL (EL QUE FUNCIONABA) */
-let angleX = 0, angleY = 0, zoom = 700;
-let dragging=false;
+/* 🎮 CONTROL NUEVO (ARRASTRAR + CELULAR) */
+let angleX = 0;
+let angleY = 0;
+let zoom = 700;
 
-window.addEventListener("mousedown",()=>dragging=true);
-window.addEventListener("mouseup",()=>dragging=false);
+let dragging = false;
+let lastX = 0;
+let lastY = 0;
 
-window.addEventListener("mousemove",e=>{
-    if(dragging){
-        angleY += e.movementX*0.004;
-        angleX += e.movementY*0.004;
-    }
+/* 🖱️ PC */
+canvas.addEventListener("mousedown", (e)=>{
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
 });
 
+window.addEventListener("mouseup", ()=>{
+    dragging = false;
+});
+
+window.addEventListener("mousemove", (e)=>{
+    if(!dragging) return;
+
+    let dx = e.clientX - lastX;
+    let dy = e.clientY - lastY;
+
+    angleY += dx * 0.005;
+    angleX += dy * 0.005;
+
+    lastX = e.clientX;
+    lastY = e.clientY;
+});
+
+/* 📱 CELULAR */
+canvas.addEventListener("touchstart", (e)=>{
+    dragging = true;
+
+    lastX = e.touches[0].clientX;
+    lastY = e.touches[0].clientY;
+});
+
+canvas.addEventListener("touchend", ()=>{
+    dragging = false;
+});
+
+canvas.addEventListener("touchmove", (e)=>{
+    if(!dragging) return;
+
+    e.preventDefault();
+
+    let touch = e.touches[0];
+
+    let dx = touch.clientX - lastX;
+    let dy = touch.clientY - lastY;
+
+    angleY += dx * 0.005;
+    angleX += dy * 0.005;
+
+    lastX = touch.clientX;
+    lastY = touch.clientY;
+
+}, { passive:false });
+
+/* 🔍 ZOOM */
 window.addEventListener("wheel",e=>{
     zoom += e.deltaY*0.3;
     zoom = Math.max(300, Math.min(1400, zoom));
@@ -71,81 +122,26 @@ setInterval(()=>{
 
 /* 💬 FRASES (USA TUS 80 AQUÍ) */
 let frases = [
-"ᴍᴇ ɢᴜsᴛᴀʀɪ́ᴀ ᴄᴏɴᴏᴄᴇʀᴛᴇ ✨",
-"sᴏʟᴏ ᴘɪᴇɴsᴏ ᴇɴ ᴛɪ 💭",
-"ᴍɪ ᴍᴏᴛɪᴠᴏ ᴇʀᴇs ᴛᴜ́ 💙",
-"ᴍɪ sᴜᴇʀᴛᴇ ғᴜᴇ ᴄᴏɴᴏᴄᴇʀᴛᴇ ✨",
-"ɴᴏ ᴘᴇʀᴅᴀᴍᴏs ʟᴀ ᴏᴘᴏʀᴛᴜɴɪᴅᴀᴅ 💫",
-"ɴᴏ ᴛᴇ sᴀᴄᴏ ᴅᴇ ᴍɪ ᴍᴇɴᴛᴇ 🌙",
-"ᴅᴇᴊᴇᴍᴏs ᴇʟ ᴍɪᴇᴅᴏ ✨",
-"¿ᴄʜᴀʀʟᴀ ʏ ᴜɴ ʜᴇʟᴀᴅᴏ? 🍦",
-"ᴇsᴀ sᴏɴʀɪsᴀ ᴛᴜʏᴀ 😊",
-"ᴍɪ ᴅᴇʙɪʟɪᴅᴀᴅ 💙",
-"ɪʟᴜᴍɪɴᴀs ᴍɪ ᴠɪᴅᴀ ✨",
-"ʟᴀ ᴇsᴛʀᴇʟʟᴀ ǫᴜᴇ ᴍᴀ́s ʙʀɪʟʟᴀ ᴇʀᴇs ᴛᴜ́ 🌟",
-"ᴇɴᴛʀᴇ ᴛᴀɴᴛᴀs ᴇsᴛʀᴇʟʟᴀs, ᴛᴜ́ 💫",
-"ǫᴜɪᴇʀᴏ sᴇʀ ᴘᴀʀᴛᴇ ᴅᴇ ᴛᴜ ᴜɴɪᴠᴇʀsᴏ 🌌",
-"ɴᴏ sᴇ́ ǫᴜᴇ́ ᴛɪᴇɴᴇs, ᴘᴇʀᴏ ᴍᴇ ɢᴜsᴛᴀ 💙",
-"ᴛᴏᴅᴏ ᴍᴇ ʟʟᴇᴠᴀ ᴀ ᴛɪ 💫",
-"ᴛᴜ ʟᴜᴢ ᴍᴇ ᴄᴀʟᴍᴀ 🌙",
-"¿ʏ sɪ ᴅᴇsᴄᴜʙʀɪᴍᴏs ᴜɴ ᴍᴜɴᴅᴏ? 🌍",
-"ᴘᴇʀғᴇᴄᴛᴀ ᴄᴏᴍᴏ ᴜɴ ᴇᴄʟɪᴘsᴇ 🌘",
-"ᴘɪᴇɴsᴏ ᴇɴ ᴛɪ ᴀᴜɴ ᴅᴇ ɴᴏᴄʜᴇ 🌙",
-"ᴛɪᴇɴᴇs ᴇsᴇ ᴀʟɢᴏ ǫᴜᴇ ᴍᴇ ᴇɴᴄᴀɴᴛᴀ 💙",
-"ǫᴜᴇ́ ʙᴏɴɪᴛᴏ ᴄʀᴜᴢᴀʀɴᴏs ✨",
-"ᴜɴᴀ ᴘᴇǫᴜᴇɴ̃ᴀ ᴄᴏɪɴᴄɪᴅᴇɴᴄɪᴀ 💫",
-"ᴍᴇ ʜᴀᴄᴇs sᴇʀ ᴍᴇᴊᴏʀ 🌙",
-"ᴛɪᴇɴᴇs ᴀʟɢᴏ ǫᴜᴇ ɴᴏ ᴇxᴘʟɪᴄᴏ 💙",
-"ᴄᴏɴᴛɪɢᴏ ᴛᴏᴅᴏ ᴇs ᴍᴇᴊᴏʀ 💙",
-"ᴄᴜʀɪᴏsɪᴅᴀᴅ ᴅᴇ ᴛɪ 👀",
-"ᴇɴᴄᴏɴᴛʀᴀʀᴛᴇ ғᴜᴇ ʟᴏ ᴍᴇᴊᴏʀ 💙",
-"ᴍᴇ ᴇɴᴄᴀɴᴛᴀs 💙",
-"ǫᴜᴇ sᴜᴇʀᴛᴇ ᴄᴏɪɴᴄɪᴅɪʀ ᴄᴏɴᴛɪɢᴏ 💫",
-"¿ʏ sɪ ʜᴀʙʟᴀᴍᴏs? 💬",
-"¿ᴜɴ ʀᴀᴛᴏ ᴍᴀ́s? ⏳",
-"¿ᴛᴇ ᴅᴇᴊᴀs ᴄᴏɴᴏᴄᴇʀ? ✨",
-"¿ǫᴜᴇ́ ᴛᴀʟ ᴜɴ ʜᴏʟᴀ? 👋",
-"¿ᴄᴏɪɴᴄɪᴅɪᴍᴏs ʟᴜᴇɢᴏ? 💫",
-"¿ᴛɪᴇɴᴇs 5 ᴍɪɴᴜᴛᴏs? ⏱️",
-"¿ᴛᴇ ᴄᴜᴇɴᴛᴏ ᴀʟɢᴏ? 🤍",
-"¿ᴍᴇ ᴅᴀs ᴄʜᴀɴᴄᴇ? 💙",
-"¿ʏ sɪ sɪ́? ✨",
-"sɪʟᴇɴᴄɪᴏ ʙᴏɴɪᴛᴏ ᴄᴏɴᴛɪɢᴏ 🌙",
-"ᴅᴇᴛɪᴇɴᴇs ᴇʟ ᴛɪᴇᴍᴘᴏ ⏳",
-"ᴍᴇ ǫᴜᴇᴅᴏ ᴄᴏɴ ᴇsᴇ ǫᴜɪᴢᴀ́ ᴄᴏɴᴛɪɢᴏ 💫",
-"ᴍᴇ ɢᴜsᴛᴀ ᴄᴜᴀɴᴅᴏ sᴏᴍᴏs sᴏʟᴏ ɴᴏsᴏᴛʀᴏs 🤍",
-"ᴍᴇ ɢᴜsᴛᴀ ʟᴀ ɪᴅᴇᴀ ᴅᴇ ɴᴏsᴏᴛʀᴏs 💙",
-"ᴛɪᴇᴍᴘᴏ ᴅᴇᴛᴇɴɪᴅᴏ ⏳",
-"ʟᴀ ᴍɪʀᴀᴅᴀ ǫᴜᴇ ᴍᴇ ᴇɴᴠᴜᴇʟᴠᴇ 👀",
-"sᴏʟᴏ ǫᴜɪᴇʀᴏ ᴜɴᴀ sᴏɴʀɪsᴀ 😊",
-"ᴜɴᴀ ʜɪsᴛᴏʀɪᴀ ᴘᴏʀ ᴇsᴄʀɪʙɪʀ 📖",
-"ᴄᴏɴᴛɪɢᴏ ᴛᴏᴅᴏ ᴘᴜᴇᴅᴇ ᴘᴀsᴀʀ ✨",
-"ᴇsᴛᴏ ᴇʀᴀ ᴘᴀʀᴀ ᴛɪ 🎁",
-"ᴜɴ ᴅᴇᴛᴀʟʟᴇ ᴘᴜᴇᴅᴇ ᴍᴇᴊᴏʀᴀʀ ᴛᴜ ᴅɪ́ᴀ ✨",
-"ᴏᴊᴀʟᴀ́ ᴛᴇ ɢᴜsᴛᴀʀᴀ 💙",
-"ᴘᴇɴsᴀɴᴅᴏ ᴇɴ ᴛɪ 🌙",
-"sᴏʟᴏ ǫᴜᴇʀɪ́ᴀ ᴀʟᴇɢʀᴀʀᴛᴇ 😊",
-"sᴏɴʀɪsᴀ ʙᴜsᴄᴀᴅᴀ 😊",
-"ʜᴇᴄʜᴏ ᴄᴏɴ ɢᴀɴᴀs ✨",
-"sᴏʟᴏ ᴘᴀʀᴀ ᴛɪ 💙",
-"ᴇsᴘᴇʀᴏ ʟᴀ ᴏᴘᴏʀᴛᴜɴɪᴅᴀᴅ 💫",
-"ᴄʜᴀʀʟᴀ sɪɴ ʀᴇʟᴏᴊ ☕",
-"ʜᴇʟᴀᴅᴏ ʏ ɴᴀᴅᴀ ᴍᴀ́s 🍦",
-"ᴄᴀᴍɪɴᴀʀ sɪɴ ʀᴜᴍʙᴏ 🚶‍♂️",
-"ᴄᴏɴᴛɪɢᴏ ᴍᴇ sᴀʟᴇɴ ʟᴀs ᴘᴀʟᴀʙʀᴀs 💬",
-"ᴜɴᴀ ᴛᴀʀᴅᴇ ᴄᴏɴᴛɪɢᴏ sᴜᴇɴᴀ ᴘᴇʀғᴇᴄᴛᴀ 🌇",
-"ɢᴀɴᴀs ᴅᴇ ᴛᴏᴅᴏ ᴘᴇʀᴏ sᴏʟᴏ ᴄᴏɴᴛɪɢᴏ 💙",
-"sᴏʟᴏ ᴄᴏᴍᴘᴀʀᴛɪʀ ᴛɪᴇᴍᴘᴏ 🤍",
-"ᴄᴏɴᴛɪɢᴏ ɴᴏ ʜᴀᴄᴇ ғᴀʟᴛᴀ ᴘʟᴀɴ 💙",
-"ᴍᴇ ɢᴜsᴛᴀ sᴏʟᴏ ᴇsᴛᴀʀ ᴄᴏɴᴛɪɢᴏ 🌙",
-"ᴄᴏɴᴛɪɢᴏ ᴛᴏᴅᴏ sᴇ sɪᴇɴᴛᴇ ᴛʀᴀɴǫᴜɪʟᴏ 🌌",
-"ǫᴜᴇ́ᴅᴀᴛᴇ ᴜɴ ʀᴀᴛᴏ ⏳",
-"ᴀǫᴜɪ́ ᴇsᴛᴏʏ 🤍",
-"ᴄᴜᴀɴᴅᴏ ǫᴜɪᴇʀᴀs ✨",
-"sɪɴ ᴀᴘᴜʀᴏs 🌙",
-"ʏᴏ ᴛᴇ ʜᴀɢᴏ sᴏɴʀᴇɪʀ 😊",
-"sɪ ɴᴏs ʟᴇᴇᴍᴏs 💬",
-"ǫᴜᴇ ᴄᴏɴᴛɪɴᴜᴇ ᴇsᴛᴇ ᴄᴜᴇɴᴛᴏ 🌌"
+ "🌷 ᴍᴀᴍᴀ́ ᴇʀᴇs ᴍɪ ᴛᴏᴅᴏ",
+  "💖 ᴛᴜ ᴀᴍᴏʀ ᴍᴇ ʜᴀᴄᴇ ғᴜᴇʀᴛᴇ",
+  "🌹 ᴍᴀᴍᴀ́ ᴍɪ ᴍᴇᴊᴏʀ ʀᴇɢᴀʟᴏ",
+  "✨ sɪᴇᴍᴘʀᴇ ᴄᴏɴᴛɪɢᴏ ᴍᴀᴍᴀ́",
+  "💐 ᴇʀᴇs ᴍɪ ᴍᴀʏᴏʀ ᴀᴍᴏʀ",
+  "💕 ᴛᴜ sᴏɴʀɪsᴀ ᴍᴇ ᴀʟᴇɢʀᴀ",
+  "🌸 ᴛᴇ ᴀᴍᴏ ᴄᴏɴ ᴇʟ ᴀʟᴍᴀ",
+  "💞 ᴍɪ ᴍᴜɴᴅᴏ ᴇʀᴇs ᴛᴜ́",
+  "🌺 ɢʀᴀᴄɪᴀs ᴘᴏʀ ᴛᴀɴᴛᴏ ᴍᴀᴍᴀ́",
+  "💝 ᴛᴜ ᴀᴍᴏʀ ᴇs ᴇᴛᴇʀɴᴏ",
+  "🌷 ᴍᴀᴍᴀ́ ᴍɪ ᴘᴀᴢ ғᴀᴠᴏʀɪᴛᴀ",
+  "💖 ᴇʀᴇs ᴍɪ ʟᴜᴢ ᴇᴛᴇʀɴᴀ",
+  "🌹 ᴛᴜ ᴀʙʀᴀᴢᴏ ᴇs ʜᴏɢᴀʀ",
+  "✨ ᴛᴜ ᴀᴍᴏʀ ɴᴜɴᴄᴀ ғᴀʟʟᴀ",
+  "💐 ᴍᴀᴍᴀ́ ᴇʀᴇs ɪɴᴄʀᴇɪ́ʙʟᴇ",
+  "💕 ᴄᴏɴᴛɪɢᴏ ᴛᴏᴅᴏ ᴇs ᴍᴇᴊᴏʀ",
+  "🌸 ᴇʀᴇs ᴍɪ ᴍᴀʏᴏʀ ғᴏʀᴛᴀʟᴇᴢᴀ",
+  "💞 ᴛᴇ ᴀᴍᴏ ᴍᴜᴄʜᴏ ᴍᴀᴍᴀ́",
+  "🌺 ᴇʀᴇs ᴍɪ ʙᴇɴᴅɪᴄɪᴏ́ɴ",
+  "💝 ғᴇʟɪᴢ ᴅɪ́ᴀ ᴍᴀᴍᴀ́"
 ];
 
 let frasesData=[];
@@ -294,8 +290,8 @@ function draw(){
     ctx.fillStyle = "rgba(180,220,255,0.7)";
     ctx.font = "14px sans-serif";
     ctx.textAlign = "right";
-    ctx.fillText("De: Diego.D", canvas.width - 20, canvas.height - 30);
-    ctx.fillText("Para: Maria.C", canvas.width - 20, canvas.height - 10);
+    ctx.fillText("De: Diego Diaz<", canvas.width - 20, canvas.height - 30);
+    ctx.fillText("Para: La Mejor Madre De Todas", canvas.width - 20, canvas.height - 10);
 
     requestAnimationFrame(draw);
 }
